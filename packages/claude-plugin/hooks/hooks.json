@@ -5,7 +5,7 @@
       {
         "matcher": "startup|clear|compact",
         "hooks": [
-          { "type": "command", "command": "npx -y threadctx@0.6.2 session-start --format hook", "timeout": 30 }
+          { "type": "command", "command": "npx -y threadctx@0.6.3 session-start --format hook", "timeout": 30 }
         ]
       }
     ]

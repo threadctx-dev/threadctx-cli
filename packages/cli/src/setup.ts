@@ -48,7 +48,7 @@ export function cmdSetup(io: SetupIo): number {
       "✔ threadctx is installed in Claude Code.",
       "",
       "Start a new Claude Code session in any repository. It opens with a line like:",
-      "  threadctx · context B (81/100) · ≈2,140 tokens loaded every session, ≈600 duplicated · memory 3/3 served",
+      "  threadctx · context B (81/100) · 2,140 tokens/session, 600 duplicated → /context-check · 3 memories in use",
       "",
       "Then just work. Claude saves fixes and decisions with memory_write and recalls them next session",
       "with memory_query; every memory is checked against the code before Claude sees it.",

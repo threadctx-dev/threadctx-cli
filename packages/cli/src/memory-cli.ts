@@ -123,22 +123,30 @@ export function sessionStartText(root: string, result: ScanResult, entries: Chec
   return `${lines.join("\n")}\n`;
 }
 
-/** One line for the person: what the session-start text tells the model, shortened. */
+/**
+ * One line for the person: what the session-start text tells the model, in plain words, with the command to run
+ * when something needs doing. Hidden entries (superseded, expired) are not counted: that is housekeeping, not news.
+ */
 export function sessionStartBanner(result: ScanResult, entries: CheckedEntry[], tool = "claude-code"): string {
   const t = result.tools.find((x) => x.id === tool);
   const open = result.findings.filter((f) => !f.suppressed);
   const loaded = new Set(t?.alwaysLoaded ?? []);
   const wasted = open.filter((f) => loaded.has(f.path)).reduce((n, f) => n + (f.wasteTokens ?? 0), 0);
-  const parts = [`threadctx · context ${result.grade} (${result.score}/100)`];
-  if (t && t.alwaysLoaded.length) parts.push(`≈${fmt(t.alwaysTokenEstimate)} tokens loaded every session${wasted ? `, ≈${fmt(wasted)} duplicated` : ""}`);
   const blockers = open.filter((f) => f.severity === "blocker").length;
-  if (blockers) parts.push(`${blockers} blocker${blockers === 1 ? "" : "s"}: run npx threadctx scan`);
-  if (entries.length) {
-    const c = summary(entries);
-    const flagged = (c.stale ?? 0) + (c.conflict ?? 0) + (c.unsafe ?? 0);
-    parts.push(`memory ${entries.filter((e) => e.check.serve).length}/${entries.length} served${flagged ? `, ${flagged} flagged: /memory-review` : ""}`);
+  const parts = [`threadctx · context ${result.grade} (${result.score}/100)`];
+  if (t && t.alwaysLoaded.length) {
+    let tokens = `${fmt(t.alwaysTokenEstimate)} tokens/session`;
+    if (wasted) tokens += `, ${fmt(wasted)} duplicated`;
+    if (wasted || blockers) tokens += ` → /context-check`;
+    parts.push(tokens);
+  }
+  if (blockers) parts.push(`${blockers} blocker${blockers === 1 ? "" : "s"}`);
+  const served = entries.filter((e) => e.check.serve);
+  if (served.length) {
+    const review = served.filter((e) => e.check.verdict !== "ok").length;
+    parts.push(`${served.length} memor${served.length === 1 ? "y" : "ies"} in use${review ? `, ${review} to review → /memory-review` : ""}`);
   } else {
-    parts.push("memory empty");
+    parts.push("no memories yet");
   }
   return parts.join(" · ");
 }

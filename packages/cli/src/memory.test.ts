@@ -112,7 +112,7 @@ describe("session start", () => {
     out.length = 0;
     expect(await main(["session-start", "--format", "hook"], io)).toBe(0);
     const hook = JSON.parse(out.join(""));
-    expect(hook.systemMessage).toMatch(/^threadctx · context [A-F] \(\d+\/100\) · .*memory 2\/2 served, 1 flagged: \/memory-review$/);
+    expect(hook.systemMessage).toMatch(/^threadctx · context [A-F] \(\d+\/100\) · .*2 memories in use, 1 to review → \/memory-review$/);
     expect(hook.hookSpecificOutput).toMatchObject({ hookEventName: "SessionStart" });
     expect(hook.hookSpecificOutput.additionalContext).toMatch(/^threadctx: agent context grade/);
     expect(hook.hookSpecificOutput.additionalContext).toContain(`first line of your first reply in this session, then answer as usual:\n${hook.systemMessage}`);

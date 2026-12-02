@@ -12,7 +12,7 @@
       "name": "threadctx",
       "source": "./",
       "description": "Checked memory and context checks for coding agents: remembers fixes per repository, verifies each memory against the code, and grades AGENTS.md, CLAUDE.md, Cursor, Copilot and Gemini context.",
-      "version": "0.6.2",
+      "version": "0.6.3",
       "author": {
         "name": "threadctx",
         "url": "https://www.npmjs.com/package/threadctx"

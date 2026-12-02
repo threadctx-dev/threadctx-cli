@@ -1,6 +1,25 @@
 # threadctx
 
-**See what every AI coding agent is told about your repository, and check that it is still true.**
+**Claude Code that remembers, and knows what changed.**
+
+Coding agents forget everything between sessions, and the notes they keep go stale. threadctx gives each repository a
+memory that the agent recalls only when relevant, checked against the code before use, and grades what every agent is
+told (CLAUDE.md, AGENTS.md, Cursor, Copilot, Gemini, MCP configs). Free, local, no account.
+
+```bash
+npx threadctx setup   # Claude Code plugin: checked memory, and a status line at every session start
+npx threadctx scan    # or just grade this repository's agent instructions
+```
+
+Each Claude Code session then opens with:
+
+```text
+threadctx · context B (81/100) · 2,140 tokens/session, 600 duplicated → /context-check · 3 memories in use
+```
+
+How memory works: https://threadctx.dev/guides/claude-code-memory
+
+## Context checks
 
 Claude Code, Cursor, GitHub Copilot, Gemini CLI and Codex read different instruction files (`CLAUDE.md`,
 `AGENTS.md`, `.cursor/rules`, `.github/copilot-instructions.md`, `GEMINI.md`) and MCP configuration. threadctx
