@@ -123,13 +123,48 @@ export function sessionStartText(root: string, result: ScanResult, entries: Chec
   return `${lines.join("\n")}\n`;
 }
 
-export function cmdSessionStart(flags: { tool?: string }, io: IoLike): number {
+/** One line for the person: what the session-start text tells the model, shortened. */
+export function sessionStartBanner(result: ScanResult, entries: CheckedEntry[], tool = "claude-code"): string {
+  const t = result.tools.find((x) => x.id === tool);
+  const open = result.findings.filter((f) => !f.suppressed);
+  const loaded = new Set(t?.alwaysLoaded ?? []);
+  const wasted = open.filter((f) => loaded.has(f.path)).reduce((n, f) => n + (f.wasteTokens ?? 0), 0);
+  const parts = [`threadctx · context ${result.grade} (${result.score}/100)`];
+  if (t && t.alwaysLoaded.length) parts.push(`≈${fmt(t.alwaysTokenEstimate)} tokens loaded every session${wasted ? `, ≈${fmt(wasted)} duplicated` : ""}`);
+  const blockers = open.filter((f) => f.severity === "blocker").length;
+  if (blockers) parts.push(`${blockers} blocker${blockers === 1 ? "" : "s"}: run npx threadctx scan`);
+  if (entries.length) {
+    const c = summary(entries);
+    const flagged = (c.stale ?? 0) + (c.conflict ?? 0) + (c.unsafe ?? 0);
+    parts.push(`memory ${entries.filter((e) => e.check.serve).length}/${entries.length} served${flagged ? `, ${flagged} flagged: /memory-review` : ""}`);
+  } else {
+    parts.push("memory empty");
+  }
+  return parts.join(" · ");
+}
+
+/**
+ * Prints the session-start text. With --format hook (the Claude Code plugin), prints the hook JSON instead:
+ * the text goes to the model as additionalContext, and a one-line banner is shown to the person (plain hook
+ * stdout reaches only the model, so people could not tell the hook ran).
+ */
+export function cmdSessionStart(flags: { tool?: string; format?: string }, io: IoLike): number {
   // A hook must never break the session: any failure prints nothing and exits 0.
   try {
     const root = rootOf(io);
     const result = scan(openRepo(root), { now: io.now() });
     const s = store(io);
-    io.stdout(sessionStartText(root, result, s.checked(), s.repo, flags.tool ?? "claude-code"));
+    const tool = flags.tool ?? "claude-code";
+    const entries = s.checked();
+    const text = sessionStartText(root, result, entries, s.repo, tool);
+    if (flags.format === "hook") {
+      io.stdout(`${JSON.stringify({
+        systemMessage: sessionStartBanner(result, entries, tool),
+        hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: text },
+      })}\n`);
+    } else {
+      io.stdout(text);
+    }
   } catch {
     // stay silent
   }

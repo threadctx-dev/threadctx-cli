@@ -59,7 +59,8 @@ Usage:
   threadctx memory <list|check|add|renew|forget>
                                    Checked memory: every entry is verified against the repository
                                    before an agent sees it. 'threadctx memory help' for details
-  threadctx session-start          Context grade, tokens loaded and memory health, for a SessionStart hook
+  threadctx session-start [--format hook]
+                                   Context grade, tokens loaded and memory health, for a SessionStart hook
   threadctx audit --org <name>     Grade every repository of a GitHub organisation or user, and find where
                                    they disagree. Free: fleet grade and headline findings. With a licence:
                                    full HTML report, CSV and JSON. Code never leaves your machine.
@@ -170,7 +171,7 @@ async function run(argv: string[], io: Io): Promise<number> {
         throw new UsageError((e as Error).message);
       }
     case "session-start":
-      return cmdSessionStart({ tool: v.tool }, io);
+      return cmdSessionStart({ tool: v.tool, format: v.format }, io);
     case "audit":
       return cmdAudit(v, io, color);
     case "license":

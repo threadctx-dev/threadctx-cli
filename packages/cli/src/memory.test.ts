@@ -109,6 +109,12 @@ describe("session start", () => {
     expect(await main(["memory", "check", "--team"], io)).toBe(1);
     expect(out.join("")).toMatch(/may be stale/);
     expect(await main(["session-start"], { ...io, cwd: join(root, "nope") })).toBe(0);
+    out.length = 0;
+    expect(await main(["session-start", "--format", "hook"], io)).toBe(0);
+    const hook = JSON.parse(out.join(""));
+    expect(hook.systemMessage).toMatch(/^threadctx · context [A-F] \(\d+\/100\) · .*memory 2\/2 served, 1 flagged: \/memory-review$/);
+    expect(hook.hookSpecificOutput).toMatchObject({ hookEventName: "SessionStart" });
+    expect(hook.hookSpecificOutput.additionalContext).toMatch(/^threadctx: agent context grade/);
     expect(await main(["memory", "bogus"], io)).toBe(2);
   });
 });
