@@ -20,7 +20,7 @@ inputs:
     default: "true"
   version:
     description: "threadctx version to run. Pinned so a new release never changes your CI."
-    default: "0.6.3"
+    default: "0.6.4"
 
 outputs:
   grade:

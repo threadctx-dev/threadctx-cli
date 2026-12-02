@@ -2,7 +2,7 @@
   "mcpServers": {
     "threadctx": {
       "command": "npx",
-      "args": ["-y", "threadctx@0.6.3", "mcp"]
+      "args": ["-y", "threadctx@0.6.4", "mcp"]
     }
   }
 }

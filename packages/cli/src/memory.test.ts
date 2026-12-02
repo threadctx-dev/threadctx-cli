@@ -105,6 +105,10 @@ describe("session start", () => {
     const io: Io = { cwd: root, env, stdout: (x) => out.push(x), stderr: (x) => out.push(x), isTTY: false, now };
     expect(await main(["memory", "add", "Retries", "live", "in", "`src/billing/retry.ts`."], io)).toBe(0);
     expect(await main(["memory", "add", "See", "`src/missing.ts`.", "--team"], io)).toBe(0);
+    out.length = 0;
+    expect(await main(["memory", "query", "billing", "retries"], io)).toBe(0);
+    expect(out.join("")).toMatch(/src\/billing\/retry\.ts[\s\S]*threadctx checked memory \(1 served\)/);
+    expect(await main(["memory", "query"], io)).toBe(2);
     expect(await main(["memory", "check"], io)).toBe(1);
     expect(await main(["memory", "check", "--team"], io)).toBe(1);
     expect(out.join("")).toMatch(/may be stale/);

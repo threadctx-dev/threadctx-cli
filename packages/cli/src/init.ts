@@ -1,7 +1,7 @@
 // `threadctx init`: the GitHub Action workflow and the README badge, so a repository keeps its grade.
 
 /** Pinned by commit so a moved tag can never change what runs in CI. Updated by scripts/release.sh. */
-export const ACTION_PIN = { sha: "e86f900ab7de7d15426d086df062a27163c9fc6f", tag: "v1.6.2" };
+export const ACTION_PIN = { sha: "17aa58c247e76e770e5ec464fa88a3adde221e2b", tag: "v1.6.3" };
 const CHECKOUT_PIN = { sha: "3d3c42e5aac5ba805825da76410c181273ba90b1", tag: "v7.0.1" };
 
 export const WORKFLOW_PATH = ".github/workflows/agent-context.yml";

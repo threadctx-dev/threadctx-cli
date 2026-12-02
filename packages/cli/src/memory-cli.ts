@@ -3,7 +3,7 @@ import { realpathSync } from "node:fs";
 import { getAdapter } from "@threadctx/adapters";
 import { openRepo } from "@threadctx/discovery";
 import { loadConfig, scan, type ScanResult } from "@threadctx/rules";
-import { formatEntry, MemoryStore, short, TEAM_FILE, type CheckedEntry } from "./memory.js";
+import { answerQuery, formatEntry, MemoryStore, short, TEAM_FILE, type CheckedEntry } from "./memory.js";
 import { gitRoot } from "./git.js";
 
 interface IoLike { cwd: string; env: NodeJS.ProcessEnv; stdout: (s: string) => void; now: () => Date }
@@ -16,6 +16,7 @@ const MEMORY_HELP = `threadctx memory — checked memory for coding agents
                                       (--all includes expired and superseded ones)
   threadctx memory check [--team]     Check every entry against the repository; exit 1 if any is
                                       stale, conflicting or unsafe (--team: only ${TEAM_FILE}, for CI)
+  threadctx memory query <task>       The checked entries relevant to a task, best first
   threadctx memory add <text> [--team]  Save a memory (personal by default; --team writes ${TEAM_FILE})
   threadctx memory renew <id>         Confirm an entry is still true
   threadctx memory forget <id>        Stop serving an entry
@@ -62,6 +63,12 @@ export function cmdMemory(args: string[], flags: { team?: boolean; all?: boolean
         if (bad.length) io.stdout(`\nFix with: threadctx memory renew <id> (still true) or threadctx memory forget <id> (wrong).\n`);
       }
       return sub === "check" && bad.length ? 1 : 0;
+    }
+    case "query": {
+      const task = rest.join(" ").trim();
+      if (!task) throw new MemoryUsageError("usage: threadctx memory query <what you are about to do>");
+      io.stdout(`${answerQuery(s, task).text.trimEnd()}\n`);
+      return 0;
     }
     case "add": {
       const text = rest.join(" ").trim();

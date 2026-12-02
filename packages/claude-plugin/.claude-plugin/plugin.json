@@ -1,6 +1,6 @@
 {
   "name": "threadctx",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "description": "Checked memory and context checks for coding agents. Remembers fixes and decisions per repository and verifies every memory against the code before the agent sees it. At session start, shows the tokens your instruction files cost and what is wrong in them. Grades AGENTS.md, CLAUDE.md, Cursor, Copilot and Gemini context: dead paths, conflicts, duplication, hidden characters, secrets.",
   "author": {
     "name": "threadctx",
@@ -27,6 +27,5 @@
     "./commands/context-explain.md",
     "./commands/context-fix.md",
     "./commands/memory-review.md"
-  ],
-  "hooks": "./hooks/hooks.json"
+  ]
 }
