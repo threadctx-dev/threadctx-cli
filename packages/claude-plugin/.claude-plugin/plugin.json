@@ -1,11 +1,32 @@
 {
   "name": "threadctx",
-  "version": "0.5.0",
-  "description": "Check what your coding agents are told. Grades AGENTS.md, CLAUDE.md, Cursor, Copilot and Gemini context, finds dead paths, duplicated and conflicting instructions, hidden characters and secrets, and shows what each agent actually loads.",
-  "author": { "name": "threadctx", "url": "https://www.npmjs.com/package/threadctx" },
-  "homepage": "https://www.npmjs.com/package/threadctx",
+  "version": "0.6.0",
+  "description": "Checked memory and context checks for coding agents. Remembers fixes and decisions per repository and verifies every memory against the code before the agent sees it. At session start, shows the tokens your instruction files cost and what is wrong in them. Grades AGENTS.md, CLAUDE.md, Cursor, Copilot and Gemini context: dead paths, conflicts, duplication, hidden characters, secrets.",
+  "author": {
+    "name": "threadctx",
+    "url": "https://www.npmjs.com/package/threadctx"
+  },
+  "homepage": "https://threadctx.dev",
   "repository": "https://github.com/threadctx-dev/claude-plugin",
   "license": "Apache-2.0",
-  "keywords": ["agents-md", "claude-md", "context", "lint", "mcp", "cursor", "copilot", "gemini", "security", "ai-agents"],
-  "commands": ["./commands/context-check.md", "./commands/context-explain.md", "./commands/context-fix.md"]
+  "keywords": [
+    "memory",
+    "agents-md",
+    "claude-md",
+    "context",
+    "lint",
+    "mcp",
+    "cursor",
+    "copilot",
+    "gemini",
+    "security",
+    "ai-agents"
+  ],
+  "commands": [
+    "./commands/context-check.md",
+    "./commands/context-explain.md",
+    "./commands/context-fix.md",
+    "./commands/memory-review.md"
+  ],
+  "hooks": "./hooks/hooks.json"
 }

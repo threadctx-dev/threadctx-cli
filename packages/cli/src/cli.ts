@@ -17,6 +17,7 @@ import { WORKFLOW_PATH, withBadge, workflowYaml } from "./init.js";
 import { openPullRequest, PrError } from "./pr.js";
 import { gitHistory, githubRemote, gitRoot } from "./git.js";
 import { serveMcp } from "./mcp.js";
+import { cmdMemory, cmdSessionStart, MemoryUsageError } from "./memory-cli.js";
 import { AuditUsageError, describeLicense, findLicense, runAudit } from "./audit.js";
 import { CompareError, compareExitCode, compareScans, parseScanJson } from "./compare.js";
 import { fetchRemoteRepo, githubToken } from "./remote.js";
@@ -52,8 +53,13 @@ Usage:
   threadctx compare <base.json> <head.json> [--format text|md|json] [--fail-on blocker|warning|info|none]
                                    What a change introduced, from two 'scan --format json' files.
                                    Existing findings never fail; only new ones do (net-new ratchet)
-  threadctx mcp                    Run as a read-only MCP server (stdio) so agents can check their own
-                                   instructions: check_context, get_effective_context, explain_rule
+  threadctx mcp                    Run as an MCP server (stdio): agents check their own instructions
+                                   (check_context, get_effective_context, explain_rule) and use checked
+                                   memory (memory_query, memory_write, memory_review)
+  threadctx memory <list|check|add|renew|forget>
+                                   Checked memory: every entry is verified against the repository
+                                   before an agent sees it. 'threadctx memory help' for details
+  threadctx session-start          Context grade, tokens loaded and memory health, for a SessionStart hook
   threadctx audit --org <name>     Grade every repository of a GitHub organisation or user, and find where
                                    they disagree. Free: fleet grade and headline findings. With a licence:
                                    full HTML report, CSV and JSON. Code never leaves your machine.
@@ -105,6 +111,8 @@ const OPTIONS = {
   "no-badge": { type: "boolean" },
   force: { type: "boolean" },
   json: { type: "boolean" },
+  team: { type: "boolean" },
+  all: { type: "boolean" },
   color: { type: "boolean" },
   "no-color": { type: "boolean" },
   "no-telemetry": { type: "boolean" },
@@ -117,7 +125,7 @@ export async function main(argv: string[], io: Io): Promise<number> {
   try {
     return await run(argv, io);
   } catch (e) {
-    if (e instanceof UsageError || e instanceof ConfigError || e instanceof PackError) {
+    if (e instanceof UsageError || e instanceof ConfigError || e instanceof PackError || e instanceof MemoryUsageError) {
       io.stderr(`threadctx: ${e.message}\n`);
       return 2;
     }
@@ -152,8 +160,17 @@ async function run(argv: string[], io: Io): Promise<number> {
       return cmdBadge(args[0], v, io);
     case "mcp":
       if (!io.stdin) throw new UsageError("mcp needs standard input");
-      await serveMcp({ stdin: io.stdin, write: io.stdout, root: io.cwd });
+      await serveMcp({ stdin: io.stdin, write: io.stdout, root: io.cwd, env: io.env, now: io.now });
       return 0;
+    case "memory":
+      try {
+        return cmdMemory(args, { team: v.team, all: v.all, json: v.json }, io);
+      } catch (e) {
+        if (e instanceof MemoryUsageError) throw e;
+        throw new UsageError((e as Error).message);
+      }
+    case "session-start":
+      return cmdSessionStart({ tool: v.tool }, io);
     case "audit":
       return cmdAudit(v, io, color);
     case "license":

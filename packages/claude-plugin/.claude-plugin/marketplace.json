@@ -1,19 +1,35 @@
 {
   "name": "threadctx",
-  "owner": { "name": "threadctx", "url": "https://www.npmjs.com/package/threadctx" },
-  "metadata": { "description": "threadctx: check what your coding agents are told." },
+  "owner": {
+    "name": "threadctx",
+    "url": "https://www.npmjs.com/package/threadctx"
+  },
+  "metadata": {
+    "description": "threadctx: checked memory and context checks for coding agents."
+  },
   "plugins": [
     {
       "name": "threadctx",
       "source": "./",
-      "description": "Grade and fix agent context: AGENTS.md, CLAUDE.md, Cursor, Copilot, Gemini. Finds drift, duplication, conflicts, hidden characters and secrets.",
-      "version": "0.5.0",
-      "author": { "name": "threadctx", "url": "https://www.npmjs.com/package/threadctx" },
-      "homepage": "https://www.npmjs.com/package/threadctx",
+      "description": "Checked memory and context checks for coding agents: remembers fixes per repository, verifies each memory against the code, and grades AGENTS.md, CLAUDE.md, Cursor, Copilot and Gemini context.",
+      "version": "0.6.0",
+      "author": {
+        "name": "threadctx",
+        "url": "https://www.npmjs.com/package/threadctx"
+      },
+      "homepage": "https://threadctx.dev",
       "repository": "https://github.com/threadctx-dev/claude-plugin",
       "license": "Apache-2.0",
       "category": "development",
-      "keywords": ["agents-md", "claude-md", "context", "lint", "mcp", "security"]
+      "keywords": [
+        "memory",
+        "agents-md",
+        "claude-md",
+        "context",
+        "lint",
+        "mcp",
+        "security"
+      ]
     }
   ]
 }

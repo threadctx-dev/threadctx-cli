@@ -18,3 +18,7 @@ Instruction files are trusted input to every agent that reads them, so they shou
 ## When instructions seem ignored
 
 Call `get_effective_context` for the file in question. It shows which files each tool really loads, in order, so you can see whether the instruction is loaded at all, whether a nested file overrides it, or whether another file contradicts it.
+
+## Memory
+
+For remembering fixes and decisions across sessions, see the checked-memory skill: call `memory_query` before non-trivial work and `memory_write` after a non-obvious fix.

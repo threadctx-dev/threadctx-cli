@@ -1,0 +1,13 @@
+{
+  "description": "threadctx: at session start, report the context grade, tokens the agent loads every session, problems in those files, and memory health. Never blocks the session.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          { "type": "command", "command": "npx -y threadctx@0.6.0 session-start", "timeout": 30 }
+        ]
+      }
+    ]
+  }
+}

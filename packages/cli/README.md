@@ -48,6 +48,30 @@ npx threadctx fix --apply    # write them (never commits)
 npx threadctx fix --pr       # open a pull request with them (uses your git and gh)
 ```
 
+## Checked memory
+
+Agents forget everything between sessions, and the notes they keep go stale. threadctx gives them a
+memory per repository and **checks every entry against the code before the agent sees it**:
+
+- an entry naming a file or script that no longer exists is marked *may be stale*;
+- an entry that contradicts the instruction files or the lockfile is marked *conflicts with repo*;
+- an entry with a secret or an unsafe instruction is withheld (and refused when written);
+- expired, superseded and unreviewed entries are hidden or flagged.
+
+```bash
+claude mcp add threadctx -- npx -y threadctx mcp   # memory_query, memory_write, memory_review + checks
+npx threadctx memory list                           # what is stored, with each check result
+npx threadctx memory check --team                   # CI: fail if team memory no longer matches the code
+```
+
+Personal memory stays on your machine (`~/.threadctx/local.json`, the same file threadctx-mcp's local
+mode uses, so existing notes carry over). Team memory is `.threadctx/memory.json` in the repository:
+shared through git and reviewed in pull requests, with no server. Checks cover files, scripts, commands,
+package manager, runtime versions and secrets in the repository; claims about outside systems are not verified.
+
+The Claude Code plugin adds a session-start line: your grade, the tokens your instruction files cost
+every session and how many are duplicated, and memory health.
+
 ## Keep it fixed
 
 ```bash

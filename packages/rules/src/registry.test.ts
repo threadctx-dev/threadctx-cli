@@ -3,7 +3,7 @@ import { RULES, validateRegistry, type RuleMeta } from "./registry.js";
 
 // Registry-count test (spec §7.1). Update these numbers deliberately when a rule is added or removed.
 const EXPECTED_TOTAL = 35;
-const EXPECTED_LOCAL = 29;
+const EXPECTED_LOCAL = 31;
 
 describe("rule registry", () => {
   it("passes the registry contract", () => {

@@ -1,5 +1,11 @@
 import { main } from "./cli.js";
 
+// `threadctx … | head` closes the pipe early: stop quietly instead of crashing with EPIPE.
+process.stdout.on("error", (e: NodeJS.ErrnoException) => {
+  if (e.code === "EPIPE") process.exit(process.exitCode ?? 0);
+  throw e;
+});
+
 const code = await main(process.argv.slice(2), {
   cwd: process.cwd(),
   env: process.env,

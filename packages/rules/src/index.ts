@@ -11,3 +11,4 @@ export { codeownersCovers } from "./checks/governance.js";
 export * from "./benchmark.js";
 export * from "./audit.js";
 export * from "./compliance.js";
+export * from "./memory.js";

@@ -33,10 +33,11 @@ describe("mcp", () => {
     expect(init("2025-06-18").result.serverInfo.name).toBe("threadctx");
   });
 
-  it("lists three read-only tools with LLM-oriented descriptions", () => {
-    const r = handleMessage({ jsonrpc: "2.0", id: 2, method: "tools/list" }, root) as { result: { tools: { name: string; description: string; annotations: { readOnlyHint: boolean } }[] } };
-    expect(r.result.tools.map((t) => t.name)).toEqual(["check_context", "get_effective_context", "explain_rule"]);
-    expect(r.result.tools.every((t) => t.annotations.readOnlyHint)).toBe(true);
+  it("lists check tools (read-only) and memory tools with LLM-oriented descriptions", () => {
+    const r = handleMessage({ jsonrpc: "2.0", id: 2, method: "tools/list" }, root) as { result: { tools: { name: string; description: string; annotations: { readOnlyHint: boolean; destructiveHint?: boolean } }[] } };
+    expect(r.result.tools.map((t) => t.name)).toEqual(["check_context", "get_effective_context", "explain_rule", "memory_query", "memory_write", "memory_review"]);
+    expect(r.result.tools.filter((t) => t.annotations.readOnlyHint).map((t) => t.name)).toEqual(["check_context", "get_effective_context", "explain_rule", "memory_query"]);
+    expect(r.result.tools.every((t) => t.annotations.destructiveHint !== true && typeof (t as { title?: string }).title === "string")).toBe(true);
     expect(r.result.tools[0]!.description).toMatch(/Call this after you edit/);
   });
 
