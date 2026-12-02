@@ -5,9 +5,9 @@ import { describe, expect, it } from "vitest";
 import { openRepo } from "@threadctx/discovery";
 import { scan } from "@threadctx/rules";
 import { handleMessage } from "./mcp.js";
-import { answerQuery, MemoryStore, rank, TEAM_FILE } from "./memory.js";
+import { answerQuery, MemoryStore, rank, TEAM_FILE, TEAM_README } from "./memory.js";
 import { sessionStartText } from "./memory-cli.js";
-import { main, type Io } from "./cli.js";
+import { main, mcpRoot, type Io } from "./cli.js";
 
 function project(): { root: string; env: NodeJS.ProcessEnv } {
   const root = mkdtempSync(join(tmpdir(), "tctx-mem-"));
@@ -54,6 +54,28 @@ describe("memory store", () => {
     s.forget(t.entry.id);
     expect(s.checked().find((e) => e.id === t.entry.id)!.check.serve).toBe(false);
     expect(s.renew(b.entry.id).reviewed_at).toBe(now().toISOString());
+  });
+
+  it("explains team memory in .threadctx/README.md once, when memory.json is created, and never overwrites it", () => {
+    const { root, env } = project();
+    const s = new MemoryStore({ root, env, now });
+    s.write({ content: "Personal only." });
+    expect(existsSync(join(root, TEAM_README))).toBe(false);
+    s.write({ content: "Release needs `pnpm test` green.", scope: "team" });
+    const text = readFileSync(join(root, TEAM_README), "utf8");
+    expect(text).toContain("npx threadctx setup");
+    expect(text).toContain("npx -y threadctx mcp");
+    writeFileSync(join(root, TEAM_README), "ours\n");
+    s.write({ content: "Deploys go through `pnpm test` first.", scope: "team" });
+    expect(readFileSync(join(root, TEAM_README), "utf8")).toBe("ours\n");
+  });
+
+  it("does not add the README to a repository that already has team memory", () => {
+    const { root, env } = project();
+    mkdirSync(join(root, ".threadctx"), { recursive: true });
+    writeFileSync(join(root, TEAM_FILE), "[]\n");
+    new MemoryStore({ root, env, now }).write({ content: "Release needs `pnpm test` green.", scope: "team" });
+    expect(existsSync(join(root, TEAM_README))).toBe(false);
   });
 
   it("ranks by keyword overlap, newest first on ties", () => {
@@ -129,5 +151,17 @@ describe("session start", () => {
     expect(await main(["session-start", "--format", "hook"], io)).toBe(0);
     expect(JSON.parse(out.join("")).hookSpecificOutput.additionalContext).not.toContain("first reply");
     expect(await main(["memory", "bogus"], io)).toBe(2);
+  });
+});
+
+describe("mcp root", () => {
+  it("uses the folder an editor passes, and falls back to the start directory", () => {
+    const { root } = project();
+    const cwd = mkdtempSync(join(tmpdir(), "tctx-cwd-"));
+    expect(mcpRoot(root, cwd)).toBe(root);
+    expect(mcpRoot(undefined, cwd)).toBe(cwd);
+    expect(mcpRoot("${workspaceFolder}", cwd)).toBe(cwd);
+    expect(mcpRoot(join(root, "nope"), cwd)).toBe(cwd);
+    expect(mcpRoot(join(root, "package.json"), cwd)).toBe(cwd);
   });
 });

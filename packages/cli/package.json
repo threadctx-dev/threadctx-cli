@@ -1,6 +1,6 @@
 {
   "name": "threadctx",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "mcpName": "io.github.threadctx-dev/threadctx",
   "license": "Apache-2.0",
   "type": "module",

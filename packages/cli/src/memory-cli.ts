@@ -74,7 +74,7 @@ export function cmdMemory(args: string[], flags: { team?: boolean; all?: boolean
       const text = rest.join(" ").trim();
       if (!text) throw new MemoryUsageError("usage: threadctx memory add <text> [--team]");
       const { entry, check } = s.write({ content: text, scope: flags.team ? "team" : "personal" });
-      io.stdout(`Stored ${entry.scope} memory ${short(entry.id)}${entry.scope === "team" ? ` in ${TEAM_FILE}: commit it to share` : ""}.\n`);
+      io.stdout(`Stored ${entry.scope} memory ${short(entry.id)}${entry.scope === "team" ? ` in ${TEAM_FILE}: commit .threadctx/ to share it` : ""}.\n`);
       if (check.reasons.length && check.verdict !== "review-due") io.stdout(`Warning: ${check.reasons.map((r) => `${r.ruleId}: ${r.message}`).join(" | ")}\n`);
       return 0;
     }

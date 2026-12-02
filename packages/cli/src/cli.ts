@@ -56,7 +56,7 @@ Usage:
                                    Existing findings never fail; only new ones do (net-new ratchet)
   threadctx setup                  Install the Claude Code plugin: checked memory, a session-start line with
                                    your context grade, and /memory-review, /context-check (needs 'claude')
-  threadctx mcp                    Run as an MCP server (stdio): agents check their own instructions
+  threadctx mcp [dir]              Run as an MCP server (stdio): agents check their own instructions
                                    (check_context, get_effective_context, explain_rule) and use checked
                                    memory (memory_query, memory_write, memory_review)
   threadctx memory <list|check|add|renew|forget>
@@ -164,7 +164,7 @@ async function run(argv: string[], io: Io): Promise<number> {
       return cmdBadge(args[0], v, io);
     case "mcp":
       if (!io.stdin) throw new UsageError("mcp needs standard input");
-      await serveMcp({ stdin: io.stdin, write: io.stdout, root: io.cwd, env: io.env, now: io.now });
+      await serveMcp({ stdin: io.stdin, write: io.stdout, root: mcpRoot(args[0], io.cwd), env: io.env, now: io.now });
       return 0;
     case "memory":
       try {
@@ -491,6 +491,17 @@ function withPr(open: () => string, io: Io): number {
 }
 
 /** True only when gh confirms the repository is public, so a live badge can read it. */
+/**
+ * The project the MCP server works on. Editors that start MCP servers outside the project (Cursor, VS Code) pass
+ * `${workspaceFolder}`; an editor that does not expand it, or a folder that does not exist, falls back to the
+ * directory the server was started in.
+ */
+export function mcpRoot(arg: string | undefined, cwd: string): string {
+  if (!arg || arg.includes("${")) return cwd;
+  const abs = resolve(cwd, arg);
+  return existsSync(abs) && statSync(abs).isDirectory() ? abs : cwd;
+}
+
 function isPublicOnGitHub(root: string, env: NodeJS.ProcessEnv): boolean {
   try {
     return execFileSync("gh", ["repo", "view", "--json", "visibility", "--jq", ".visibility"], { cwd: root, env, stdio: ["ignore", "pipe", "ignore"], timeout: 15_000 }).toString().trim() === "PUBLIC";

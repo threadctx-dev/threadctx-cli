@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "threadctx": {
-      "type": "http",
-      "url": "https://threadctx.dev/check/mcp"
-    }
-  }
-}

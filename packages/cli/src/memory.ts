@@ -17,6 +17,31 @@ export interface ScopedEntry extends StoredEntry { scope: Scope }
 export interface CheckedEntry extends ScopedEntry { check: MemoryCheck }
 
 export const TEAM_FILE = ".threadctx/memory.json";
+export const TEAM_README = ".threadctx/README.md";
+
+/**
+ * Written once, next to memory.json, when a repository's team memory is created: whoever clones the repository or
+ * reviews the pull request that adds memory.json sees what the file is and how to use it. Never overwritten.
+ */
+export const TEAM_README_TEXT = `# .threadctx
+
+\`memory.json\` is this repository's shared memory for coding agents: fixes, decisions and gotchas that an agent
+saved so the next session, and the next teammate, does not have to find them again. It is written by
+[threadctx](https://threadctx.dev/guides/claude-code-memory?ref=team-readme).
+
+- **Review it like code.** Changes to \`memory.json\` arrive in pull requests.
+- **Checked before use.** Each entry is checked against the repository before an agent sees it: entries that name
+  files or scripts that no longer exist, or contradict the lockfile or instructions, are flagged; secrets and
+  download-and-run instructions are refused.
+- **Personal notes are not here.** They stay on each machine in \`~/.threadctx/local.json\`.
+
+Use this memory:
+
+- Claude Code: \`npx threadctx setup\`
+- Cursor, VS Code, Gemini CLI or any MCP client: the MCP server \`npx -y threadctx mcp\`
+- Terminal: \`npx threadctx memory list --team\`; in CI, \`npx threadctx memory check --team\` fails when entries drift
+  from the code.
+`;
 const MAX_CONTENT = 4000;
 
 export interface MemoryEnv { root: string; env: NodeJS.ProcessEnv; now: () => Date }
@@ -124,7 +149,12 @@ export class MemoryStore {
 
   private save(scope: Scope, fn: (list: StoredEntry[]) => StoredEntry[]): void {
     const path = scope === "team" ? this.teamFile : this.personalFile;
+    const created = scope === "team" && !existsSync(path);
     writeArray(path, fn(readArray(path)));
+    if (created) {
+      const readme = join(this.m.root, TEAM_README);
+      if (!existsSync(readme)) writeFileSync(readme, TEAM_README_TEXT, "utf8");
+    }
   }
 }
 

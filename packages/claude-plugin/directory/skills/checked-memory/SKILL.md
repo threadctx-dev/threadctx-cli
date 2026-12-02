@@ -33,7 +33,3 @@ One fact per entry, written so a future session can act on it and threadctx can 
 ## Keeping memory true
 
 When a flagged entry is confirmed, run `npx -y threadctx@0.6.4 memory renew <id>`. When it is wrong, run `npx -y threadctx@0.6.4 memory forget <id>` and add a corrected entry. Do not leave known-wrong entries in place.
-
-## If the user wants this automatic
-
-`/threadctx:setup` installs threadctx's full Claude Code plugin from its own marketplace: the same memory as MCP tools, and a status line at the start of every session.

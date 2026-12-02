@@ -158,7 +158,7 @@ function callTool(name: string, args: Record<string, unknown>, root: string, men
         supersedes: typeof args.supersedes === "string" && args.supersedes ? args.supersedes : undefined,
       });
       const note = check.verdict === "ok" || check.verdict === "review-due" ? "" : `\nWarning, it does not match the repository: ${check.reasons.map((r) => `${r.ruleId}: ${r.message}`).join(" | ")}`;
-      return `Stored ${scope} memory ${short(entry.id)}${scope === "team" ? ` in ${TEAM_FILE} (commit it to share)` : ""}.${note}`;
+      return `Stored ${scope} memory ${short(entry.id)}${scope === "team" ? ` in ${TEAM_FILE} (commit .threadctx/ to share it)` : ""}.${note}`;
     }
     case "memory_review": {
       const id = String(args.id ?? "").trim();

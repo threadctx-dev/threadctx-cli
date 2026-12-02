@@ -1,10 +1,25 @@
 {
   "name": "threadctx",
   "version": "0.6.4",
-  "description": "Checked memory and context checks for Claude Code. Claude remembers fixes and decisions per repository, and every memory is checked against the code before use: notes naming files or scripts that no longer exist, or contradicting your instructions or lockfile, are flagged; secrets are refused. Grades CLAUDE.md, AGENTS.md, Cursor, Copilot and Gemini instructions and MCP configs. Runs locally through npx threadctx; nothing is uploaded.",
-  "author": { "name": "threadctx", "url": "https://threadctx.dev" },
-  "homepage": "https://threadctx.dev/guides/claude-code-memory",
+  "description": "Checked memory and context checks for Claude Code. Claude remembers fixes and decisions per repository, and every memory is checked against the code before use: notes naming files or scripts that no longer exist, or contradicting your instructions or lockfile, are flagged; secrets are refused. Grades CLAUDE.md, AGENTS.md, Cursor, Copilot and Gemini instructions and MCP configs. Runs on your machine through npx threadctx; the package is downloaded from npm, and your code and memory are not sent anywhere.",
+  "author": {
+    "name": "threadctx",
+    "url": "https://threadctx.dev"
+  },
+  "homepage": "https://threadctx.dev",
+  "documentationUrl": "https://threadctx.dev/guides/claude-code-memory",
+  "privacyPolicyUrl": "https://threadctx.dev/privacy",
+  "termsOfServiceUrl": "https://threadctx.dev/terms",
+  "supportUrl": "https://threadctx.dev/contact",
   "repository": "https://github.com/threadctx-dev/claude-plugin",
   "license": "Apache-2.0",
-  "keywords": ["memory", "claude-md", "agents-md", "context", "lint", "security", "mcp"]
+  "keywords": [
+    "memory",
+    "claude-md",
+    "agents-md",
+    "context",
+    "lint",
+    "security",
+    "mcp"
+  ]
 }

@@ -8,6 +8,11 @@ npx threadctx setup   # installs the Claude Code plugin: checked memory + a stat
 npx threadctx scan    # or just grade this repository's agent instructions
 ```
 
+Cursor or VS Code (Copilot)? The same memory as an MCP server, in one click:
+
+[![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=threadctx&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInRocmVhZGN0eCIsIm1jcCIsIiR7d29ya3NwYWNlRm9sZGVyfSJdfQ%3D%3D)
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_threadctx-0098FF?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=threadctx&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22threadctx%22%2C%22mcp%22%2C%22%24%7BworkspaceFolder%7D%22%5D%7D)
+
 **Your coding agents' instructions are stale, and copied across tools. See exactly what each agent is told, and fix it.**
 
 Claude Code, Cursor, Copilot, Gemini CLI and Codex each read different files. In a benchmark of 210
