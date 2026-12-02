@@ -18,6 +18,7 @@ import { openPullRequest, PrError } from "./pr.js";
 import { gitHistory, githubRemote, gitRoot } from "./git.js";
 import { serveMcp } from "./mcp.js";
 import { cmdMemory, cmdSessionStart, MemoryUsageError } from "./memory-cli.js";
+import { cmdSetup } from "./setup.js";
 import { AuditUsageError, describeLicense, findLicense, runAudit } from "./audit.js";
 import { CompareError, compareExitCode, compareScans, parseScanJson } from "./compare.js";
 import { fetchRemoteRepo, githubToken } from "./remote.js";
@@ -53,6 +54,8 @@ Usage:
   threadctx compare <base.json> <head.json> [--format text|md|json] [--fail-on blocker|warning|info|none]
                                    What a change introduced, from two 'scan --format json' files.
                                    Existing findings never fail; only new ones do (net-new ratchet)
+  threadctx setup                  Install the Claude Code plugin: checked memory, a session-start line with
+                                   your context grade, and /memory-review, /context-check (needs 'claude')
   threadctx mcp                    Run as an MCP server (stdio): agents check their own instructions
                                    (check_context, get_effective_context, explain_rule) and use checked
                                    memory (memory_query, memory_write, memory_review)
@@ -172,6 +175,8 @@ async function run(argv: string[], io: Io): Promise<number> {
       }
     case "session-start":
       return cmdSessionStart({ tool: v.tool, format: v.format }, io);
+    case "setup":
+      return cmdSetup(io);
     case "audit":
       return cmdAudit(v, io, color);
     case "license":
@@ -613,7 +618,7 @@ function maybeUpgradeLine(result: ScanResult, io: Io, remote?: string): void {
   const msg = owner
     ? `See every repository in ${owner} at once (free summary): npx threadctx audit --org ${owner}   · ${UPGRADE_URL}`
     : `Add a README badge: npx threadctx badge   · Whole-organisation audits: ${UPGRADE_URL}`;
-  io.stderr(`\n${msg}\n`);
+  io.stderr(`\nGive Claude Code checked memory and this grade at every session start: npx threadctx setup\n${msg}\n`);
   try {
     mkdirSync(dirname(stateFile), { recursive: true });
     writeFileSync(stateFile, JSON.stringify({ ...state, lastUpsell: today }));

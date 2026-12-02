@@ -2,7 +2,7 @@
 import { realpathSync } from "node:fs";
 import { getAdapter } from "@threadctx/adapters";
 import { openRepo } from "@threadctx/discovery";
-import { scan, type ScanResult } from "@threadctx/rules";
+import { loadConfig, scan, type ScanResult } from "@threadctx/rules";
 import { formatEntry, MemoryStore, short, TEAM_FILE, type CheckedEntry } from "./memory.js";
 import { gitRoot } from "./git.js";
 
@@ -145,8 +145,10 @@ export function sessionStartBanner(result: ScanResult, entries: CheckedEntry[], 
 
 /**
  * Prints the session-start text. With --format hook (the Claude Code plugin), prints the hook JSON instead:
- * the text goes to the model as additionalContext, and a one-line banner is shown to the person (plain hook
- * stdout reaches only the model, so people could not tell the hook ran).
+ * the text goes to the model as additionalContext, and a one-line banner goes to systemMessage. Some clients
+ * (the Claude desktop app) do not display systemMessage, so unless announcing is turned off
+ * (`sessionStart: { announce: false }` in .threadctx/config.yaml, or THREADCTX_ANNOUNCE=0), the model is
+ * also asked to open its first reply with the banner, once.
  */
 export function cmdSessionStart(flags: { tool?: string; format?: string }, io: IoLike): number {
   // A hook must never break the session: any failure prints nothing and exits 0.
@@ -158,9 +160,19 @@ export function cmdSessionStart(flags: { tool?: string; format?: string }, io: I
     const entries = s.checked();
     const text = sessionStartText(root, result, entries, s.repo, tool);
     if (flags.format === "hook") {
+      const banner = sessionStartBanner(result, entries, tool);
+      let announce = io.env.THREADCTX_ANNOUNCE !== "0";
+      try {
+        announce &&= loadConfig(openRepo(root)).sessionStart.announce;
+      } catch {
+        // an invalid config is reported by scan; keep the default here
+      }
+      const context = announce
+        ? `${text}Show the user this status line once, as the first line of your first reply in this session, then answer as usual:\n${banner}\n`
+        : text;
       io.stdout(`${JSON.stringify({
-        systemMessage: sessionStartBanner(result, entries, tool),
-        hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: text },
+        systemMessage: banner,
+        hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: context },
       })}\n`);
     } else {
       io.stdout(text);

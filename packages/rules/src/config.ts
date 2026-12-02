@@ -29,6 +29,8 @@ export interface ScanConfig {
   suppress: ConfigSuppression[];
   security: { allowedDomains?: string[]; allowedInstallers: string[] };
   packs: PackRef[];
+  /** The Claude Code plugin's session-start line. announce: Claude opens its first reply with it (default true). */
+  sessionStart: { announce: boolean };
   /** Path the config was loaded from, if any. */
   source?: string;
 }
@@ -36,7 +38,7 @@ export interface ScanConfig {
 export const DEFAULT_BUDGET_TOKENS = 5000;
 
 export function defaultConfig(): ScanConfig {
-  return { failOn: "blocker", budgets: { default: DEFAULT_BUDGET_TOKENS }, rules: {}, suppress: [], security: { allowedInstallers: [] }, packs: [] };
+  return { failOn: "blocker", budgets: { default: DEFAULT_BUDGET_TOKENS }, rules: {}, suppress: [], security: { allowedInstallers: [] }, packs: [], sessionStart: { announce: true } };
 }
 
 export class ConfigError extends Error {
@@ -46,7 +48,7 @@ export class ConfigError extends Error {
 }
 
 const SEVERITIES = ["blocker", "warning", "info"];
-const TOP_KEYS = new Set(["version", "failOn", "budgets", "rules", "suppress", "security", "packs"]);
+const TOP_KEYS = new Set(["version", "failOn", "budgets", "rules", "suppress", "security", "packs", "sessionStart"]);
 
 export const CONFIG_PATHS = [".threadctx/config.yaml", ".threadctx/config.yml"];
 
@@ -127,6 +129,14 @@ export function parseConfig(text: string, path: string): ScanConfig {
         line,
       });
     });
+  }
+  if (obj.sessionStart !== undefined) {
+    if (!isMap(obj.sessionStart)) throw new ConfigError("sessionStart must be a mapping", path);
+    for (const k of Object.keys(obj.sessionStart)) if (k !== "announce") throw new ConfigError(`unknown key sessionStart.${k}`, path);
+    if (obj.sessionStart.announce !== undefined) {
+      if (typeof obj.sessionStart.announce !== "boolean") throw new ConfigError("sessionStart.announce must be true or false", path);
+      cfg.sessionStart.announce = obj.sessionStart.announce;
+    }
   }
   return cfg;
 }

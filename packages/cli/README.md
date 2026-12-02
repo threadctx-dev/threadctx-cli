@@ -1,5 +1,13 @@
 # threadctx
 
+**Claude Code that remembers, and knows what changed.** A memory per repository, recalled only when relevant and
+checked against your code before use, plus a grade for what every coding agent is told.
+
+```bash
+npx threadctx setup   # installs the Claude Code plugin: checked memory + a status line at every session start
+npx threadctx scan    # or just grade this repository's agent instructions
+```
+
 **Your coding agents' instructions are stale, and copied across tools. See exactly what each agent is told, and fix it.**
 
 Claude Code, Cursor, Copilot, Gemini CLI and Codex each read different files. In a benchmark of 210
@@ -59,7 +67,8 @@ memory per repository and **checks every entry against the code before the agent
 - expired, superseded and unreviewed entries are hidden or flagged.
 
 ```bash
-claude mcp add threadctx -- npx -y threadctx mcp   # memory_query, memory_write, memory_review + checks
+npx threadctx setup                                 # Claude Code: plugin with memory tools, session-start line, /memory-review
+npx -y threadctx mcp                                # any other MCP client: memory_query, memory_write, memory_review + checks
 npx threadctx memory list                           # what is stored, with each check result
 npx threadctx memory check --team                   # CI: fail if team memory no longer matches the code
 ```
@@ -69,8 +78,9 @@ mode uses, so existing notes carry over). Team memory is `.threadctx/memory.json
 shared through git and reviewed in pull requests, with no server. Checks cover files, scripts, commands,
 package manager, runtime versions and secrets in the repository; claims about outside systems are not verified.
 
-The Claude Code plugin adds a session-start line: your grade, the tokens your instruction files cost
-every session and how many are duplicated, and memory health.
+The Claude Code plugin opens each session with one line: your grade, the tokens your instruction files cost
+every session and how many are duplicated, and memory health. Turn it off with `sessionStart: { announce: false }`
+in `.threadctx/config.yaml` or `THREADCTX_ANNOUNCE=0`.
 
 ## Keep it fixed
 
